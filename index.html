@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight 7: Grammar Quest — Stranger Things Edition</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.0.0/index.css');
+
+:root {
+  --primary: #c41e3a;
+  --accent: #ff4444;
+  --success: #00e676;
+  --warning: #ffd54f;
+  --bg: #0a0a1a;
+  --card: rgba(15, 15, 35, 0.88);
+  --card-solid: #1a1a3e;
+  --text: #e8e0f0;
+  --text-dim: #a09ab0;
+  --shadow: 0 8px 32px rgba(196,30,58,0.3);
+  --radius: 20px;
+  --glow: 0 0 20px rgba(196,30,58,0.5);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 18px;
+}
+
+/* SOUND TOGGLE */
+.sound-toggle {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 500;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(15,15,35,0.7);
+  backdrop-filter: blur(10px);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  color: var(--text);
+}
+
+.sound-toggle:hover {
+  border-color: #ff4444;
+  transform: scale(1.1);
+}
+
+/* BACKGROUND */
+.bg-layer {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  background: url('https://image.qwenlm.ai/public_source/24f15600-d456-45fd-a107-a17a59f1cc32/109443eae-4ebd-4dc3-8a1f-24467c31f725.png') center/cover no-repeat;
+}
+
+.bg-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(5,5,20,0.35) 0%, rgba(5,5,20,0.55) 50%, rgba(5,5,20,0.85) 100%);
+  pointer-events: none;
+}
+
+/* PARTICLE EFFECTS */
+.particles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff6633, #cc2200);
+  box-shadow: 0 0 6px #ff4422, 0 0 12px rgba(255,68,34,0.3);
+  animation: floatParticle 8s infinite ease-in-out;
+}
+
+@keyframes floatParticle {
+  0% { transform: translateY(100vh) translateX(0) scale(0.5); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.8; }
+  100% { transform: translateY(-50px) translateX(40px) scale(1); opacity: 0; }
+}
+
+/* Floating grammar letters */
+.floating-letters {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.float-letter {
+  position: absolute;
+  font-size: 20px;
+  font-weight: 900;
+  opacity: 0.08;
+  color: #ff4444;
+  animation: floatLetter 25s infinite linear;
+  text-shadow: 0 0 10px rgba(255,68,68,0.3);
+}
+
+@keyframes floatLetter {
+  0% { transform: translateY(100vh) rotate(0deg); }
+  100% { transform: translateY(-100px) rotate(360deg); }
+}
+
+/* STRANGER THINGS TITLE STYLE */
+.st-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: #ff3333;
+  text-transform: uppercase;
+  letter-spacing: 6px;
+  text-shadow:
+    0 0 10px rgba(255,51,51,0.8),
+    0 0 20px rgba(255,51,51,0.5),
+    0 0 40px rgba(255,51,51,0.3),
+    0 0 80px rgba(255,51,51,0.2),
+    2px 2px 0 #000;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  from { text-shadow: 0 0 10px rgba(255,51,51,0.8), 0 0 20px rgba(255,51,51,0.5), 0 0 40px rgba(255,51,51,0.3), 2px 2px 0 #000; }
+  to { text-shadow: 0 0 20px rgba(255,51,51,1), 0 0 40px rgba(255,51,51,0.7), 0 0 60px rgba(255,51,51,0.5), 0 0 80px rgba(255,51,51,0.3), 2px 2px 0 #000; }
+}
+
+/* SCREENS */
+.screen {
+  display: none;
+  min-height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* START SCREEN */
+#startScreen {
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.start-content {
+  position: relative;
+  z-index: 2;
+}
+
+.mascot-large {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 20px;
+  animation: bounce 2s infinite;
+  border: 4px solid rgba(255,51,51,0.6);
+  box-shadow: 0 0 30px rgba(255,51,51,0.4), 0 0 60px rgba(255,51,51,0.2);
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.game-subtitle {
+  font-size: 20px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.game-desc {
+  color: rgba(200,190,220,0.7);
+  font-size: 16px;
+  margin-bottom: 30px;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 40px;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.btn:hover { transform: translateY(-3px); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #c41e3a, #ff4444);
+  color: white;
+  box-shadow: 0 0 20px rgba(196,30,58,0.5), 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.btn-primary:hover { box-shadow: 0 0 30px rgba(196,30,58,0.7), 0 12px 35px rgba(0,0,0,0.4); }
+
+.btn-secondary {
+  background: linear-gradient(135deg, #1a1a3e, #2d2d5e);
+  color: #c8bfe0;
+  box-shadow: 0 0 15px rgba(100,100,180,0.3), 0 8px 25px rgba(0,0,0,0.3);
+  border: 2px solid rgba(100,100,180,0.3);
+}
+
+.btn-secondary:hover { border-color: rgba(196,30,58,0.6); box-shadow: 0 0 25px rgba(196,30,58,0.4); }
+
+.btn-success {
+  background: linear-gradient(135deg, #00c853, #00e676);
+  color: white;
+  box-shadow: 0 0 20px rgba(0,200,83,0.4), 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.btn-success:hover { box-shadow: 0 0 30px rgba(0,200,83,0.6); }
+
+/* MODULE MAP */
+#mapScreen {
+  padding: 20px;
+}
+
+.map-header {
+  text-align: center;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 800px;
+}
+
+.map-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ff4444;
+  text-shadow: 0 0 10px rgba(255,68,68,0.5);
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+}
+
+.map-subtitle {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+  padding: 10px;
+}
+
+.module-card {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgba(196,30,58,0.2);
+}
+
+.module-card:hover:not(.locked) {
+  transform: translateY(-5px);
+  box-shadow: 0 0 25px rgba(196,30,58,0.4), 0 12px 40px rgba(0,0,0,0.3);
+  border-color: rgba(196,30,58,0.6);
+}
+
+.module-card.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.module-card.completed {
+  border-color: rgba(0,230,118,0.5);
+}
+
+.module-card.current {
+  border-color: rgba(196,30,58,0.8);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(196,30,58,0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(196,30,58,0); }
+}
+
+.module-icon {
+  font-size: 36px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.module-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.module-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.module-stars {
+  font-size: 16px;
+  color: #555;
+}
+
+.module-stars .star {
+  color: var(--warning);
+}
+
+.module-lock {
+  font-size: 30px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.7;
+}
+
+/* GAME SCREEN */
+#gameScreen {
+  padding: 10px;
+  width: 100%;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 700px;
+  padding: 10px 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.game-header-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.game-module-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ff4444;
+  text-shadow: 0 0 8px rgba(255,68,68,0.4);
+}
+
+.progress-bar-container {
+  width: 100%;
+  max-width: 700px;
+  height: 10px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #c41e3a, #ff4444, #ff6644);
+  border-radius: 10px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 10px rgba(196,30,58,0.5);
+}
+
+.game-content {
+  width: 100%;
+  max-width: 700px;
+  margin: 10px auto;
+}
+
+.question-card {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border-radius: var(--radius);
+  padding: 30px;
+  box-shadow: var(--shadow);
+  border: 2px solid rgba(196,30,58,0.15);
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.question-number {
+  display: inline-block;
+  background: linear-gradient(135deg, #c41e3a, #ff4444);
+  color: white;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 15px;
+  box-shadow: 0 0 10px rgba(196,30,58,0.4);
+}
+
+.question-text {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.question-hint {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-bottom: 5px;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.option-btn {
+  padding: 14px;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  font-family: 'Nunito', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: var(--text);
+}
+
+.option-btn:hover:not(.disabled) {
+  border-color: #ff4444;
+  background: rgba(255,68,68,0.1);
+  transform: scale(1.03);
+  box-shadow: 0 0 15px rgba(255,68,68,0.2);
+}
+
+.option-btn.correct {
+  border-color: var(--success);
+  background: rgba(0,230,118,0.15);
+  color: var(--success);
+  animation: correctPulse 0.5s;
+}
+
+.option-btn.wrong {
+  border-color: #ff4444;
+  background: rgba(255,68,68,0.15);
+  color: #ff4444;
+  animation: shake 0.5s;
+}
+
+.option-btn.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@keyframes correctPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+/* SCREEN SHAKE */
+@keyframes screenShake {
+  0%, 100% { transform: translate(0,0) rotate(0deg); }
+  10% { transform: translate(-5px, -3px) rotate(-0.5deg); }
+  20% { transform: translate(5px, 2px) rotate(0.5deg); }
+  30% { transform: translate(-3px, 5px) rotate(-0.3deg); }
+  40% { transform: translate(3px, -4px) rotate(0.3deg); }
+  50% { transform: translate(-5px, 3px) rotate(-0.5deg); }
+  60% { transform: translate(5px, -2px) rotate(0.5deg); }
+  70% { transform: translate(-3px, 4px) rotate(-0.3deg); }
+  80% { transform: translate(3px, -3px) rotate(0.3deg); }
+  90% { transform: translate(-2px, 2px) rotate(-0.2deg); }
+}
+
+.screen-shake {
+  animation: screenShake 0.6s ease-out;
+}
+
+/* GLITCH EFFECT */
+@keyframes glitch {
+  0% { clip-path: inset(40% 0 61% 0); transform: translate(-2px, 2px); }
+  20% { clip-path: inset(92% 0 1% 0); transform: translate(2px, -1px); }
+  40% { clip-path: inset(43% 0 10% 0); transform: translate(-1px, 3px); }
+  60% { clip-path: inset(25% 0 58% 0); transform: translate(3px, -2px); }
+  80% { clip-path: inset(54% 0 7% 0); transform: translate(-3px, 1px); }
+  100% { clip-path: inset(58% 0 43% 0); transform: translate(2px, -3px); }
+}
+
+@keyframes glitchFlash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.glitch-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999;
+  display: none;
+}
+
+.glitch-overlay.active {
+  display: block;
+}
+
+.glitch-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(255, 0, 0, 0.03);
+  animation: glitch 0.1s linear;
+  background-size: 100% 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,0,0,0.03) 2px,
+    rgba(255,0,0,0.03) 4px
+  );
+}
+
+.glitch-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(255,0,0,0.05);
+  animation: glitchFlash 0.15s linear 2;
+}
+
+/* RED SPARKS BURST */
+.spark-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff4444;
+  box-shadow: 0 0 6px #ff4444, 0 0 12px rgba(255,68,68,0.5);
+  animation: sparkFly 1s ease-out forwards;
+}
+
+@keyframes sparkFly {
+  0% { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* GREEN SUCCESS BURST */
+.success-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00e676;
+  box-shadow: 0 0 8px #00e676, 0 0 16px rgba(0,230,118,0.5);
+  animation: sparkFly 1.2s ease-out forwards;
+}
+
+/* ELEVEN NOSEBLEED STREAK EFFECT */
+.streak-effect {
+  position: fixed;
+  bottom: 80px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+}
+
+.nosebleed-drop {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #cc0000;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: drip 1.5s ease-in infinite;
+}
+
+@keyframes drip {
+  0% { transform: translateY(0) scale(1); opacity: 0.8; }
+  100% { transform: translateY(30px) scale(0.5); opacity: 0; }
+}
+
+/* UPSIDE DOWN FLASH */
+@keyframes upsideDownFlash {
+  0% { filter: invert(0); }
+  10% { filter: invert(1); }
+  20% { filter: invert(0); }
+  30% { filter: invert(0.8); }
+  40% { filter: invert(0); }
+  100% { filter: invert(0); }
+}
+
+.upside-down-flash {
+  animation: upsideDownFlash 0.4s ease-out;
+}
+
+/* CHRISTMAS LIGHTS BURST */
+.xmas-burst {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 50;
+  display: none;
+}
+
+.xmas-burst-ring {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: xmasRing 1.5s ease-out forwards;
+}
+
+@keyframes xmasRing {
+  0% { width: 50px; height: 50px; opacity: 1; border-width: 4px; }
+  100% { width: 300px; height: 300px; opacity: 0; border-width: 1px; }
+}
+
+/* VHS SCAN LINES */
+.vhs-lines {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.03) 3px,
+    rgba(0,0,0,0.03) 6px
+  );
+  opacity: 0.5;
+}
+
+/* DEMOGORGON ROAR FLASH */
+.demogorgon-flash {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(circle at center, rgba(255,0,0,0.15), transparent 70%);
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.demogorgon-flash.active {
+  opacity: 1;
+  animation: demoFlash 0.5s ease-out forwards;
+}
+
+@keyframes demoFlash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* POWER OUTAGE EFFECT */
+.power-outage {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: black;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.power-outage.active {
+  opacity: 0.7;
+  animation: powerFlicker 0.8s ease-out forwards;
+}
+
+@keyframes powerFlicker {
+  0% { opacity: 0.8; }
+  10% { opacity: 0; }
+  15% { opacity: 0.6; }
+  25% { opacity: 0; }
+  30% { opacity: 0.4; }
+  50% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* CORRECT ANSWER - RED LIGHT PULSE */
+.red-light-pulse {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 35;
+  background: radial-gradient(circle at center, rgba(0,230,118,0.08), transparent 60%);
+  opacity: 0;
+}
+
+.red-light-pulse.active {
+  animation: greenPulse 0.8s ease-out forwards;
+}
+
+@keyframes greenPulse {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* STREAK FIRE EFFECT */
+.streak-fire {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  z-index: 45;
+  pointer-events: none;
+  background: linear-gradient(90deg, #ff3333, #ff6633, #ffaa00, #ff6633, #ff3333);
+  box-shadow: 0 0 20px #ff4444, 0 0 40px rgba(255,68,68,0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.streak-fire.active {
+  opacity: 1;
+  animation: fireGlow 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes fireGlow {
+  from { height: 4px; box-shadow: 0 0 20px #ff4444; }
+  to { height: 8px; box-shadow: 0 0 40px #ff4444, 0 0 60px rgba(255,68,68,0.3); }
+}
+
+/* FILL IN BLANKS */
+.sentence-display {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.8;
+  margin: 20px 0;
+  text-align: left;
+  color: var(--text);
+}
+
+.blank-space {
+  display: inline-block;
+  min-width: 80px;
+  border-bottom: 3px dashed #ff4444;
+  margin: 0 4px;
+  text-align: center;
+  color: #ff4444;
+  font-weight: 800;
+  padding: 2px 8px;
+  transition: all 0.3s;
+}
+
+.blank-space.filled {
+  border-bottom-color: var(--success);
+  color: var(--success);
+}
+
+.blank-space.wrong-fill {
+  border-bottom-color: #ff4444;
+  color: #ff4444;
+}
+
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.word-chip {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #2d2d5e, #3d3d7e);
+  color: var(--text);
+  border-radius: 25px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid rgba(100,100,180,0.3);
+  font-family: 'Nunito', sans-serif;
+}
+
+.word-chip:hover:not(.used) {
+  transform: scale(1.1);
+  border-color: #ff4444;
+  box-shadow: 0 0 15px rgba(255,68,68,0.3);
+}
+
+.word-chip.used {
+  opacity: 0.2;
+  cursor: not-allowed;
+  transform: scale(0.9);
+}
+
+/* FEEDBACK */
+.feedback-box {
+  padding: 18px;
+  border-radius: 14px;
+  margin: 15px 0;
+  display: none;
+  animation: fadeIn 0.3s;
+}
+
+.feedback-box.show { display: block; }
+
+.feedback-correct {
+  background: rgba(0,230,118,0.1);
+  border: 2px solid rgba(0,230,118,0.3);
+}
+
+.feedback-wrong {
+  background: rgba(255,68,68,0.1);
+  border: 2px solid rgba(255,68,68,0.3);
+}
+
+.feedback-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.feedback-text {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.feedback-rule {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+}
+
+/* HELPER CHARACTER */
+.helper-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.helper-bubble {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 14px 18px;
+  max-width: 250px;
+  border: 2px solid rgba(196,30,58,0.3);
+  font-size: 13px;
+  line-height: 1.5;
+  display: none;
+  position: relative;
+  animation: popIn 0.3s ease;
+  color: var(--text);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.helper-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 10px;
+  right: -10px;
+  width: 18px;
+  height: 18px;
+  background: var(--card);
+  border-radius: 50%;
+  border-right: 2px solid rgba(196,30,58,0.3);
+  border-bottom: 2px solid rgba(196,30,58,0.3);
+}
+
+.helper-avatar {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ff4444;
+  box-shadow: 0 0 20px rgba(255,68,68,0.4);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.helper-avatar:hover {
+  box-shadow: 0 0 30px rgba(255,68,68,0.6);
+  transform: scale(1.1);
+}
+
+/* RULE CARD */
+.rule-card-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(5,5,20,0.85);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+
+.rule-card-overlay.show {
+  display: flex;
+  animation: fadeIn 0.3s;
+}
+
+.rule-card {
+  background: var(--card-solid);
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(196,30,58,0.3), 0 20px 60px rgba(0,0,0,0.5);
+  position: relative;
+  border: 2px solid rgba(196,30,58,0.3);
+}
+
+.rule-card-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.rule-card-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #ff4444;
+  text-shadow: 0 0 10px rgba(255,68,68,0.4);
+  margin-bottom: 10px;
+}
+
+.rule-card-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.rule-card-examples {
+  text-align: left;
+  background: rgba(0,0,0,0.3);
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.rule-card-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  transition: all 0.3s;
+}
+
+.rule-card-close:hover {
+  border-color: #ff4444;
+  color: #ff4444;
+}
+
+/* RESULT SCREEN */
+#resultScreen {
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.result-content {
+  background: var(--card);
+  backdrop-filter: blur(15px);
+  border-radius: 30px;
+  padding: 40px 30px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 0 40px rgba(196,30,58,0.2), 0 20px 60px rgba(0,0,0,0.4);
+  border: 2px solid rgba(196,30,58,0.2);
+}
+
+.result-icon {
+  font-size: 70px;
+  margin-bottom: 15px;
+}
+
+.result-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ff4444;
+  text-shadow: 0 0 10px rgba(255,68,68,0.4);
+  margin-bottom: 10px;
+}
+
+.result-score {
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--success);
+  margin: 15px 0;
+  text-shadow: 0 0 15px rgba(0,230,118,0.4);
+}
+
+.result-stars {
+  font-size: 36px;
+  margin: 15px 0;
+}
+
+.result-stars .star {
+  color: #444;
+}
+
+.result-stars .star.filled {
+  color: var(--warning);
+  text-shadow: 0 0 10px rgba(255,213,79,0.5);
+}
+
+.result-message {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.result-details {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin: 20px 0;
+}
+
+.result-detail {
+  text-align: center;
+}
+
+.result-detail-value {
+  font-size: 26px;
+  font-weight: 900;
+  color: #ff4444;
+}
+
+.result-detail-label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* CERTIFICATE */
+.certificate {
+  background: linear-gradient(135deg, rgba(30,20,40,0.9), rgba(40,25,50,0.9));
+  border: 3px solid rgba(255,68,68,0.4);
+  border-radius: 20px;
+  padding: 25px;
+  margin: 20px auto;
+  max-width: 400px;
+  position: relative;
+  box-shadow: 0 0 30px rgba(255,68,68,0.2);
+}
+
+.certificate-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ff4444;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-top: 10px;
+  text-shadow: 0 0 10px rgba(255,68,68,0.5);
+}
+
+.certificate-name {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 10px 0;
+}
+
+.certificate-text {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.certificate-date {
+  font-size: 11px;
+  color: #666;
+  margin-top: 15px;
+}
+
+/* NAV BUTTONS */
+.nav-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* TRUE/FALSE */
+.true-false-btns {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.tf-btn {
+  padding: 14px 36px;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 130px;
+  color: var(--text);
+}
+
+.tf-btn:hover:not(.disabled) { transform: scale(1.05); }
+
+.tf-btn.true-btn:hover:not(.disabled) { border-color: var(--success); background: rgba(0,230,118,0.1); box-shadow: 0 0 15px rgba(0,230,118,0.2); }
+.tf-btn.false-btn:hover:not(.disabled) { border-color: #ff4444; background: rgba(255,68,68,0.1); box-shadow: 0 0 15px rgba(255,68,68,0.2); }
+
+/* Score display */
+.score-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,0.1);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.score-display .score-icon { font-size: 20px; }
+
+/* Back button */
+.back-btn {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(15,15,35,0.7);
+  backdrop-filter: blur(10px);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  z-index: 10;
+  color: var(--text);
+}
+
+.back-btn:hover {
+  border-color: #ff4444;
+  color: #ff4444;
+  transform: scale(1.1);
+}
+
+/* Streak indicator */
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, rgba(255,150,0,0.3), rgba(255,100,0,0.3));
+  color: #ffd54f;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  animation: popIn 0.3s;
+  border: 1px solid rgba(255,213,79,0.3);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(196,30,58,0.4); border-radius: 3px; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .st-title { font-size: 28px; letter-spacing: 3px; }
+  .game-subtitle { font-size: 16px; }
+  .modules-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .options-grid { grid-template-columns: 1fr; }
+  .question-text { font-size: 19px; }
+  .mascot-large { width: 130px; height: 130px; }
+  .btn { padding: 14px 28px; font-size: 16px; letter-spacing: 1px; }
+  .result-content { padding: 30px 20px; }
+  .helper-panel { bottom: 10px; right: 10px; }
+  .helper-avatar { width: 45px; height: 45px; }
+  .helper-bubble { max-width: 170px; padding: 10px 14px; font-size: 12px; }
+  .rule-card { padding: 25px 20px; }
+  .spark-container { display: none; }
+}
+
+/* CONFETTI */
+.confetti-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 300;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: confettiFall 3s ease-in forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* VIGNETTE */
+.vignette {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: inset 0 0 150px rgba(0,0,0,0.6), inset 0 0 60px rgba(20,0,0,0.3);
+}
+
+/* Christmas lights */
+.xmas-lights {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+
+.xmas-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: lightBlink 2s infinite;
+}
+
+@keyframes lightBlink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px currentColor; }
+  50% { opacity: 0.3; box-shadow: 0 0 2px currentColor; }
+}
+
+/* TEXT GLOW ANIMATION */
+.text-glow {
+  animation: textGlow 1s ease-out;
+}
+
+@keyframes textGlow {
+  0% { text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 40px rgba(255,255,255,0.4); }
+  100% { text-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SOUND TOGGLE -->
+<button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Вкл/Выкл звук">🔊</button>
+
+<!-- BACKGROUND - VISIBLE ON ALL SCREENS -->
+<div class="bg-layer"></div>
+<div class="bg-overlay"></div>
+<div class="vignette"></div>
+<div class="vhs-lines"></div>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- FLOATING LETTERS -->
+<div class="floating-letters" id="floatingLetters"></div>
+
+<!-- EFFECT OVERLAYS -->
+<div class="glitch-overlay" id="glitchOverlay"></div>
+<div class="demogorgon-flash" id="demoFlash"></div>
+<div class="power-outage" id="powerOutage"></div>
+<div class="red-light-pulse" id="greenPulse"></div>
+<div class="spark-container" id="sparkContainer"></div>
+<div class="streak-fire" id="streakFire"></div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- ==================== START SCREEN ==================== -->
+<div class="screen active" id="startScreen">
+  <div class="start-content">
+    <img src="https://image.qwenlm.ai/public_source/24f15600-d456-45fd-a107-a17a59f1cc32/13b395f83-f233-44f3-9422-34dd830dcfd0.png" alt="Eleven" class="mascot-large">
+    <div class="game-subtitle">Spotlight 7</div>
+    <div class="st-title">Grammar Quest</div>
+    <p class="game-desc">
+      Прокачай свою грамматику в мире Upside Down! 
+      10 модулей, 50+ заданий и помощь от Одиннадцати! ✨
+    </p>
+    <button class="btn btn-primary" onclick="startGame()">
+      🔮 Start Revision
+    </button>
+    <p style="color:rgba(200,190,220,0.4); font-size:12px; margin-top:20px; letter-spacing:1px;">
+      STRANGER THINGS EDITION • A2 LEVEL
+    </p>
+  </div>
+</div>
+
+<!-- ==================== MODULE MAP ==================== -->
+<div class="screen" id="mapScreen">
+  <button class="back-btn" onclick="showScreen('startScreen')">←</button>
+  <div class="map-header">
+    <div class="map-title">🗺️ Карта модулей</div>
+    <div class="map-subtitle">Выбери модуль для повторения</div>
+    <div class="xmas-lights" id="xmasLights"></div>
+    <div class="score-display" style="margin:10px auto;">
+      <span class="score-icon">🔮</span>
+      <span id="totalScoreMap">0</span> очков
+    </div>
+  </div>
+  <div class="modules-grid" id="modulesGrid"></div>
+</div>
+
+<!-- ==================== GAME SCREEN ==================== -->
+<div class="screen" id="gameScreen">
+  <button class="back-btn" onclick="confirmExit()">←</button>
+  <div class="game-header">
+    <div class="game-header-info">
+      <span class="game-module-name" id="gameModuleName">Module 1</span>
+      <span class="streak-badge" id="streakBadge" style="display:none;">🔥 <span id="streakCount">0</span></span>
+    </div>
+    <div class="score-display">
+      <span class="score-icon">🔮</span>
+      <span id="gameScore">0</span>
+    </div>
+  </div>
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="game-content" id="gameContent"></div>
+</div>
+
+<!-- ==================== RESULT SCREEN ==================== -->
+<div class="screen" id="resultScreen">
+  <div class="result-content">
+    <div class="result-icon" id="resultIcon"></div>
+    <div class="result-title" id="resultTitle">Отлично!</div>
+    <div class="result-stars" id="resultStars"></div>
+    <div class="result-score" id="resultScore">0/5</div>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="result-details">
+      <div class="result-detail">
+        <div class="result-detail-value" id="resultCorrect">0</div>
+        <div class="result-detail-label">Правильных</div>
+      </div>
+      <div class="result-detail">
+        <div class="result-detail-value" id="resultPoints">0</div>
+        <div class="result-detail-label">Очков</div>
+      </div>
+      <div class="result-detail">
+        <div class="result-detail-value" id="resultTime">0</div>
+        <div class="result-detail-label">Время (сек)</div>
+      </div>
+    </div>
+    <div class="certificate" id="certificateBlock" style="display:none;">
+      <div class="certificate-title">🔮 Сертификат</div>
+      <div class="certificate-name">Grammar Master</div>
+      <div class="certificate-text">
+        Успешно завершил модуль <span id="certModule">1</span><br>
+        с результатом <span id="certResult">5/5</span>
+      </div>
+      <div class="certificate-date" id="certDate"></div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="replayModule()">🔄 Ещё раз</button>
+      <button class="btn btn-primary" onclick="showScreen('mapScreen')">🗺️ Карта</button>
+      <button class="btn btn-success" id="nextModuleBtn" onclick="nextModule()">➡️ Далее</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RULE CARD OVERLAY ==================== -->
+<div class="rule-card-overlay" id="ruleCardOverlay" onclick="closeRuleCard(event)">
+  <div class="rule-card" onclick="event.stopPropagation()">
+    <button class="rule-card-close" onclick="closeRuleCard()">✕</button>
+    <div class="rule-card-icon" id="ruleCardIcon">🔮</div>
+    <div class="rule-card-title" id="ruleCardTitle">Правило</div>
+    <div class="rule-card-text" id="ruleCardText"></div>
+    <div class="rule-card-examples" id="ruleCardExamples"></div>
+    <button class="btn btn-primary" style="font-size:15px; padding:12px 28px; letter-spacing:1px;" onclick="closeRuleCard()">Понятно! 👍</button>
+  </div>
+</div>
+
+<!-- HELPER -->
+<div class="helper-panel" id="helperPanel" style="display:none;">
+  <div class="helper-bubble" id="helperBubble">
+    <span id="helperText">Let's revise!</span>
+  </div>
+  <img src="https://image.qwenlm.ai/public_source/24f15600-d456-45fd-a107-a17a59f1cc32/13b395f83-f233-44f3-9422-34dd830dcfd0.png" alt="Eleven" class="helper-avatar" onclick="toggleHelper()">
+</div>
+
+<script>
+// ==================== AUDIO ENGINE ====================
+let audioCtx = null;
+let soundEnabled = true;
+let bgDroneOsc = null;
+let bgDroneGain = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundToggle');
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  if (!soundEnabled) {
+    stopBackgroundDrone();
+  } else {
+    startBackgroundDrone();
+  }
+}
+
+function playTone(freq, duration, type = 'sine', volume = 0.15) {
+  if (!soundEnabled || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+// CORRECT ANSWER - Mystical chime (Synthwave style)
+function playCorrectSound() {
+  if (!soundEnabled || !audioCtx) return;
+  // Rising magical chime
+  playTone(523, 0.15, 'sine', 0.12);
+  setTimeout(() => playTone(659, 0.15, 'sine', 0.12), 80);
+  setTimeout(() => playTone(784, 0.2, 'sine', 0.15), 160);
+  setTimeout(() => playTone(1047, 0.3, 'sine', 0.1), 250);
+  // Add a subtle pad
+  setTimeout(() => {
+    playTone(523, 0.4, 'triangle', 0.05);
+    playTone(784, 0.4, 'triangle', 0.05);
+  }, 100);
+}
+
+// WRONG ANSWER - Demogorgon growl / glitch
+function playWrongSound() {
+  if (!soundEnabled || !audioCtx) return;
+  // Low growl
+  playTone(80, 0.4, 'sawtooth', 0.08);
+  playTone(120, 0.3, 'square', 0.05);
+  // Glitchy high tone
+  setTimeout(() => playTone(200, 0.1, 'sawtooth', 0.06), 50);
+  setTimeout(() => playTone(150, 0.1, 'square', 0.05), 100);
+  setTimeout(() => playTone(100, 0.2, 'sawtooth', 0.04), 200);
+  // Dissonant
+  setTimeout(() => playTone(110, 0.3, 'sawtooth', 0.03), 300);
+}
+
+// STREAK BONUS - Eleven powers activating
+function playStreakSound(streak) {
+  if (!soundEnabled || !audioCtx) return;
+  const baseFreq = 300 + streak * 50;
+  // Power-up sound - ascending
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      playTone(baseFreq + i * 100, 0.15, 'sine', 0.1);
+      playTone(baseFreq + i * 100 + 200, 0.1, 'triangle', 0.05);
+    }, i * 60);
+  }
+  // Psychic hum
+  setTimeout(() => {
+    playTone(800, 0.5, 'sine', 0.06);
+    playTone(802, 0.5, 'sine', 0.06); // Binaural beat
+  }, 200);
+}
+
+// BUTTON CLICK
+function playClickSound() {
+  if (!soundEnabled || !audioCtx) return;
+  playTone(800, 0.05, 'sine', 0.08);
+}
+
+// MODULE START - Synthwave arpeggio
+function playModuleStartSound() {
+  if (!soundEnabled || !audioCtx) return;
+  const notes = [262, 330, 392, 523, 392, 523, 659, 784];
+  notes.forEach((freq, i) => {
+    setTimeout(() => playTone(freq, 0.15, 'sine', 0.1), i * 80);
+  });
+}
+
+// MODULE COMPLETE - Victory fanfare
+function playVictorySound() {
+  if (!soundEnabled || !audioCtx) return;
+  // Synthwave victory
+  const melody = [523, 659, 784, 1047, 784, 1047, 1319, 1568];
+  melody.forEach((freq, i) => {
+    setTimeout(() => {
+      playTone(freq, 0.2, 'sine', 0.12);
+      playTone(freq * 0.5, 0.3, 'triangle', 0.05);
+    }, i * 100);
+  });
+  // Bass
+  setTimeout(() => {
+    playTone(131, 0.8, 'sine', 0.1);
+    playTone(165, 0.6, 'sine', 0.08);
+  }, 400);
+}
+
+// NOSEBLEED STREAK (3+ correct)
+function playNosebleedSound() {
+  if (!soundEnabled || !audioCtx) return;
+  // High psychic tone with vibrato
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+  osc.frequency.linearRampToValueAtTime(1400, audioCtx.currentTime + 0.5);
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.6);
+}
+
+// BACKGROUND DRONE - Upside Down ambience
+function startBackgroundDrone() {
+  if (!soundEnabled || !audioCtx) return;
+  stopBackgroundDrone();
+  try {
+    bgDroneGain = audioCtx.createGain();
+    bgDroneGain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+    bgDroneGain.connect(audioCtx.destination);
+
+    // Low drone
+    bgDroneOsc = audioCtx.createOscillator();
+    bgDroneOsc.type = 'sine';
+    bgDroneOsc.frequency.setValueAtTime(55, audioCtx.currentTime);
+    bgDroneOsc.connect(bgDroneGain);
+    bgDroneOsc.start();
+
+    // Subtle second tone
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(55.5, audioCtx.currentTime); // Binaural
+    const gain2 = audioCtx.createGain();
+    gain2.gain.setValueAtTime(0.015, audioCtx.currentTime);
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.start();
+    bgDroneOsc._osc2 = osc2;
+  } catch(e) {}
+}
+
+function stopBackgroundDrone() {
+  try {
+    if (bgDroneOsc) {
+      bgDroneOsc.stop();
+      if (bgDroneOsc._osc2) bgDroneOsc._osc2.stop();
+      bgDroneOsc = null;
+    }
+  } catch(e) {}
+}
+
+// ==================== VISUAL EFFECTS ====================
+
+// Spawn sparks at position
+function spawnSparks(x, y, count, color) {
+  const container = document.getElementById('sparkContainer');
+  for (let i = 0; i < count; i++) {
+    const spark = document.createElement('div');
+    spark.className = color === 'green' ? 'success-spark' : 'spark';
+    spark.style.left = x + 'px';
+    spark.style.top = y + 'px';
+    const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+    const dist = 30 + Math.random() * 80;
+    spark.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    spark.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    spark.style.width = (3 + Math.random() * 4) + 'px';
+    spark.style.height = spark.style.width;
+    container.appendChild(spark);
+    setTimeout(() => spark.remove(), 1200);
+  }
+}
+
+// Screen shake
+function triggerScreenShake() {
+  const screen = document.getElementById('gameScreen');
+  screen.classList.add('screen-shake');
+  setTimeout(() => screen.classList.remove('screen-shake'), 600);
+}
+
+// Glitch effect
+function triggerGlitch() {
+  const overlay = document.getElementById('glitchOverlay');
+  overlay.classList.add('active');
+  setTimeout(() => overlay.classList.remove('active'), 300);
+}
+
+// Demogorgon flash (wrong answer)
+function triggerDemoFlash() {
+  const flash = document.getElementById('demoFlash');
+  flash.classList.add('active');
+  setTimeout(() => flash.classList.remove('active'), 500);
+}
+
+// Power outage flicker
+function triggerPowerOutage() {
+  const outage = document.getElementById('powerOutage');
+  outage.classList.add('active');
+  setTimeout(() => outage.classList.remove('active'), 800);
+}
+
+// Green pulse (correct answer)
+function triggerGreenPulse() {
+  const pulse = document.getElementById('greenPulse');
+  pulse.classList.add('active');
+  setTimeout(() => pulse.classList.remove('active'), 800);
+}
+
+// Streak fire bar
+function triggerStreakFire(streak) {
+  const fire = document.getElementById('streakFire');
+  if (streak >= 3) {
+    fire.classList.add('active');
+  } else {
+    fire.classList.remove('active');
+  }
+}
+
+// Upside down flash
+function triggerUpsideDownFlash() {
+  document.body.classList.add('upside-down-flash');
+  setTimeout(() => document.body.classList.remove('upside-down-flash'), 400);
+}
+
+// Confetti with Stranger Things colors
+function showConfetti() {
+  const container = document.getElementById('confettiContainer');
+  container.innerHTML = '';
+  const colors = ['#ff3333','#ff6633','#ffaa00','#ffd54f','#ff44aa','#aa44ff','#44aaff','#00e676','#cc0000'];
+  for (let i = 0; i < 80; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 2 + 's';
+    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+    confetti.style.width = (5 + Math.random() * 10) + 'px';
+    confetti.style.height = (5 + Math.random() * 10) + 'px';
+    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    confetti.style.boxShadow = `0 0 6px ${confetti.style.background}`;
+    container.appendChild(confetti);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 4000);
+}
+
+// ==================== GRAMMAR DATA ====================
+const grammarRules = {
+  module1: {
+    name: "Present Simple vs Continuous", icon: "📝", desc: "Настоящее время", color: "#ff4444",
+    rules: { presentSimple: { rule: "Present Simple — для фактов, привычек и регулярных действий", markers: ["every day", "usually", "often", "always", "never"], examples: ["She plays tennis every day.", "We usually have breakfast at 7."] }, presentContinuous: { rule: "Present Continuous — для действий, происходящих сейчас", markers: ["now", "at the moment", "Look!", "Listen!", "right now"], examples: ["She is playing tennis now.", "Look! He is running."] } }
+  },
+  module2: {
+    name: "Past Simple", icon: "⏪", desc: "Прошедшее простое", color: "#ff4444",
+    rules: { pastSimple: { rule: "Past Simple — для завершённых действий в прошлом", markers: ["yesterday", "last week", "ago", "in 2020"], examples: ["I visited London last year.", "She didn't go to school yesterday."] } }
+  },
+  module3: {
+    name: "Relative Pronouns & Adverbs", icon: "🔗", desc: "Кто, что, где, когда", color: "#ff4444",
+    rules: { relative: { rule: "who — люди, which — вещи, where — места, when — время", markers: ["who", "which", "where", "when"], examples: ["The man who lives next door is a doctor.", "The book which I bought is interesting."] } }
+  },
+  module4: {
+    name: "Past Simple vs Past Continuous", icon: "🔄", desc: "Прошедшее время", color: "#ff4444",
+    rules: { pastContinuous: { rule: "Past Continuous — для длящихся действий в прошлом (was/were + V-ing)", markers: ["while", "when", "as"], examples: ["I was reading when he called.", "While I was cooking, she was cleaning."] } }
+  },
+  module5: {
+    name: "Conditionals 0-1 & Unless", icon: "🔮", desc: "Условные предложения", color: "#ff4444",
+    rules: { conditionals: { rule: "Zero: If + Present, Present. First: If + Present, will + V. Unless = if not", markers: ["if", "unless", "when"], examples: ["If it rains, I take an umbrella.", "If you study hard, you will pass.", "I won't go unless you come."] } }
+  },
+  module6: {
+    name: "Present Perfect", icon: "✨", desc: "Настоящее совершённое", color: "#ff4444",
+    rules: { presentPerfect: { rule: "Present Perfect — have/has + V3. Результат важен сейчас", markers: ["already", "yet", "just", "ever", "never", "since", "for"], examples: ["I have just finished my homework.", "She has lived here for 5 years."] } }
+  },
+  module7: {
+    name: "Degrees of Comparison & Passive", icon: "⚖️", desc: "Сравнения и пассив", color: "#ff4444",
+    rules: { comparisons: { rule: "Сравнительная: -er / more. Превосходная: the -est / the most", markers: ["than", "the most", "the best", "as...as"], examples: ["She is taller than me.", "This is the most interesting book."] }, passive: { rule: "Passive Voice: be + V3 (Past Simple Passive: was/were + V3)", markers: ["by", "was built", "were made"], examples: ["The house was built in 1990.", "The cake was made by my mom."] } }
+  },
+  module8: {
+    name: "Present Perfect Continuous", icon: "⏱️", desc: "Настоящее длительное совершённое", color: "#ff4444",
+    rules: { presentPerfectCont: { rule: "Present Perfect Continuous — have/has been + V-ing", markers: ["for", "since", "how long"], examples: ["I have been studying for 3 hours.", "She has been waiting since 2 o'clock."] } }
+  },
+  module9: {
+    name: "Quantifiers", icon: "📊", desc: "Количественные слова", color: "#ff4444",
+    rules: { quantifiers: { rule: "some — +, any — ?/–. much/many — сколько, a lot of — много", markers: ["some", "any", "much", "many", "a lot of", "a few", "a little"], examples: ["I have some apples.", "Do you have any questions?", "There are many students here."] } }
+  },
+  module10: {
+    name: "Reflexive Pronouns", icon: "🪞", desc: "Возвратные местоимения", color: "#ff4444",
+    rules: { reflexive: { rule: "myself, yourself, himself, herself, itself, ourselves, yourselves, themselves", markers: ["by myself", "enjoy yourself", "help yourself"], examples: ["I did it by myself.", "Enjoy yourself!", "She looked at herself in the mirror."] } }
+  }
+};
+
+const questionBanks = {
+  module1: [
+    { type: "quiz", q: "She ___ got a cat.", options: ["have", "has", "is", "are"], answer: 1, rule: "has got — для he/she/it", hint: " Present Simple" },
+    { type: "quiz", q: "They ___ play football on Sundays.", options: ["don't", "doesn't", "isn't", "aren't"], answer: 0, rule: "don't — для they/we/you/I", hint: "🔵 Present Simple" },
+    { type: "quiz", q: "Look! The dog ___ in the garden.", options: ["runs", "is running", "run", "running"], answer: 1, rule: "Look! → Present Continuous", hint: "🟢 Present Continuous" },
+    { type: "quiz", q: "We ___ to school every day.", options: ["are going", "goes", "go", "going"], answer: 2, rule: "every day → Present Simple", hint: "🔵 Present Simple" },
+    { type: "quiz", q: "He ___ his homework at the moment.", options: ["does", "do", "is doing", "doing"], answer: 2, rule: "at the moment → Present Continuous", hint: "🟢 Present Continuous" },
+    { type: "fill", sentence: "She ___ (play) the piano now.", answer: "is playing", words: ["is playing", "plays", "play", "are playing"], rule: "now → Present Continuous" },
+    { type: "fill", sentence: "They usually ___ (walk) to school.", answer: "walk", words: ["walk", "are walking", "walks", "walking"], rule: "usually → Present Simple" },
+    { type: "truefalse", q: "'I am reading a book now' — это Present Simple.", answer: false, rule: "now → Present Continuous (am reading)" },
+    { type: "truefalse", q: "'She goes to work every day' — это Present Simple.", answer: true, rule: "every day → Present Simple" },
+    { type: "quiz", q: "My parents ___ TV right now.", options: ["watch", "watches", "are watching", "watching"], answer: 2, rule: "right now → Present Continuous", hint: "🟢 Present Continuous" },
+  ],
+  module2: [
+    { type: "quiz", q: "I ___ to the cinema yesterday.", options: ["go", "went", "have gone", "going"], answer: 1, rule: "yesterday → Past Simple: go → went", hint: "⏪ Past Simple" },
+    { type: "quiz", q: "She ___ not like the film last night.", options: ["does", "do", "did", "was"], answer: 2, rule: "last night → Past Simple: did not", hint: "⏪ Past Simple" },
+    { type: "quiz", q: "We ___ at home two days ago.", options: ["were", "was", "are", "is"], answer: 0, rule: "two days ago → Past Simple: we were", hint: "⏪ Past Simple" },
+    { type: "quiz", q: "He ___ a new phone last week.", options: ["buy", "buys", "bought", "buying"], answer: 2, rule: "last week → Past Simple: buy → bought", hint: " Past Simple" },
+    { type: "fill", sentence: "They ___ (visit) Paris last summer.", answer: "visited", words: ["visited", "visit", "visiting", "have visited"], rule: "last summer → Past Simple" },
+    { type: "fill", sentence: "I ___ (not / see) him yesterday.", answer: "didn't see", words: ["didn't see", "don't see", "wasn't see", "not saw"], rule: "yesterday → Past Simple отрицание" },
+    { type: "truefalse", q: "'I have went to school yesterday' — правильно.", answer: false, rule: "went — неправильная форма. Правильно: I went." },
+    { type: "truefalse", q: "'She didn't went to the party' — правильно.", answer: false, rule: "После didn't используем инфинитив: She didn't go." },
+    { type: "quiz", q: "___ you finish your homework yesterday?", options: ["Do", "Does", "Did", "Are"], answer: 2, rule: "Вопрос в Past Simple → Did + V1", hint: " Past Simple" },
+    { type: "quiz", q: "The children ___ happily in the park yesterday.", options: ["played", "play", "playing", "plays"], answer: 0, rule: "yesterday → Past Simple: played", hint: "⏪ Past Simple" },
+  ],
+  module3: [
+    { type: "quiz", q: "The boy ___ is wearing a red cap is my brother.", options: ["which", "who", "where", "when"], answer: 1, rule: "who — для людей", hint: "🔗 Relative" },
+    { type: "quiz", q: "The book ___ I bought yesterday is interesting.", options: ["who", "where", "which", "when"], answer: 2, rule: "which — для вещей", hint: "🔗 Relative" },
+    { type: "quiz", q: "This is the restaurant ___ we had dinner.", options: ["who", "which", "where", "when"], answer: 2, rule: "where — для мест", hint: "🔗 Relative" },
+    { type: "quiz", q: "I remember the day ___ we first met.", options: ["who", "which", "where", "when"], answer: 3, rule: "when — для времени", hint: "🔗 Relative" },
+    { type: "fill", sentence: "The girl ___ lives next door is a student.", answer: "who", words: ["who", "which", "where", "when"], rule: "girl → who (человек)" },
+    { type: "fill", sentence: "The city ___ I was born is very small.", answer: "where", words: ["who", "which", "where", "when"], rule: "city → where (место)" },
+    { type: "truefalse", q: "'The car who is in the garage is mine' — правильно.", answer: false, rule: "car — вещь → используем which, не who" },
+    { type: "truefalse", q: "'The man who works here is friendly' — правильно.", answer: true, rule: "man — человек → who ✅" },
+    { type: "quiz", q: "Do you know the girl ___ is singing?", options: ["which", "who", "where", "when"], answer: 1, rule: "girl → who", hint: "🔗 Relative" },
+    { type: "quiz", q: "This is the school ___ I study.", options: ["who", "which", "where", "when"], answer: 2, rule: "school → where (место)", hint: "🔗 Relative" },
+  ],
+  module4: [
+    { type: "quiz", q: "While I ___ reading, my brother was playing.", options: ["was", "were", "am", "is"], answer: 0, rule: "I + was → Past Continuous", hint: "🔄 Past Continuous" },
+    { type: "quiz", q: "They ___ TV when the phone rang.", options: ["watched", "were watching", "watch", "watching"], answer: 1, rule: "when + Past Simple → Past Continuous", hint: "🔄 Past Continuous" },
+    { type: "quiz", q: "She ___ a sandwich when her friend arrived.", options: ["was making", "made", "is making", "makes"], answer: 0, rule: "when + Past Simple → Past Continuous", hint: "🔄 Past Continuous" },
+    { type: "quiz", q: "While the teacher ___, the students were listening.", options: ["was talking", "talked", "is talking", "talks"], answer: 0, rule: "while → Past Continuous", hint: "🔄 Past Continuous" },
+    { type: "fill", sentence: "I ___ (walk) home when it started raining.", answer: "was walking", words: ["was walking", "walked", "am walking", "walk"], rule: "when + Past Simple → Past Continuous" },
+    { type: "fill", sentence: "While she ___ (cook), he was cleaning.", answer: "was cooking", words: ["was cooking", "cooked", "is cooking", "cooks"], rule: "while → Past Continuous" },
+    { type: "truefalse", q: "'While I was studying, my mom called me' — правильно.", answer: true, rule: "while + Past Continuous, Past Simple — верно ✅" },
+    { type: "truefalse", q: "'I was watch TV when he came' — правильно.", answer: false, rule: "Нужно V-ing: I was watching TV" },
+    { type: "quiz", q: "We ___ dinner when the lights went out.", options: ["had", "were having", "are having", "have"], answer: 1, rule: "when + Past Simple → Past Continuous", hint: "🔄 Past Continuous" },
+    { type: "quiz", q: "He ___ on the phone for two hours.", options: ["was talking", "talked", "is talking", "talks"], answer: 0, rule: "for two hours (в прошлом) → Past Continuous", hint: "🔄 Past Continuous" },
+  ],
+  module5: [
+    { type: "quiz", q: "If it rains, I ___ an umbrella.", options: ["take", "will take", "would take", "took"], answer: 0, rule: "Zero Conditional: If + Present, Present", hint: "🔮 Conditional 0" },
+    { type: "quiz", q: "If you study hard, you ___ the exam.", options: ["pass", "will pass", "would pass", "passed"], answer: 1, rule: "First Conditional: If + Present, will + V", hint: "🔮 Conditional 1" },
+    { type: "quiz", q: "I won't go ___ you come with me.", options: ["if", "unless", "when", "because"], answer: 1, rule: "unless = if not", hint: "🔮 unless" },
+    { type: "quiz", q: "If you heat ice, it ___.", options: ["melt", "will melt", "melts", "melted"], answer: 2, rule: "Zero Conditional — факты", hint: "🔮 Conditional 0" },
+    { type: "fill", sentence: "If it ___ (rain) tomorrow, we will stay home.", answer: "rains", words: ["rains", "rain", "will rain", "rained"], rule: "First Conditional: If + Present" },
+    { type: "fill", sentence: "I won't go out unless I ___ (finish) my work.", answer: "finish", words: ["finish", "will finish", "finished", "finishing"], rule: "unless = if not → Present" },
+    { type: "truefalse", q: "'If you will study hard, you will pass' — правильно.", answer: false, rule: "После if НЕ ставим will." },
+    { type: "truefalse", q: "'Unless you hurry, you will be late' = 'If you don't hurry, you will be late'", answer: true, rule: "unless = if not ✅" },
+    { type: "quiz", q: "If I ___ late, the teacher gets angry.", options: ["am", "will be", "would be", "was"], answer: 0, rule: "Zero Conditional: If + Present, Present", hint: "🔮 Conditional 0" },
+    { type: "quiz", q: "She will call you if she ___ time.", options: ["has", "will have", "had", "would have"], answer: 0, rule: "First Conditional: if + Present", hint: "🔮 Conditional 1" },
+  ],
+  module6: [
+    { type: "quiz", q: "I ___ just finished my homework.", options: ["has", "have", "am", "was"], answer: 1, rule: "I + have + V3 → Present Perfect", hint: "✨ Present Perfect" },
+    { type: "quiz", q: "She ___ lived here for five years.", options: ["have", "has", "is", "was"], answer: 1, rule: "she + has + V3 → Present Perfect", hint: "✨ Present Perfect" },
+    { type: "quiz", q: "Have you ever ___ to London?", options: ["be", "been", "being", "was"], answer: 1, rule: "ever → Present Perfect: have been", hint: "✨ Present Perfect" },
+    { type: "quiz", q: "They haven't ___ the movie yet.", options: ["see", "seen", "saw", "seeing"], answer: 1, rule: "yet → Present Perfect: haven't seen", hint: "✨ Present Perfect" },
+    { type: "fill", sentence: "He has ___ (write) three letters today.", answer: "written", words: ["written", "wrote", "write", "writing"], rule: "today → Present Perfect: has written" },
+    { type: "fill", sentence: "We have known each other ___ 2020.", answer: "since", words: ["since", "for", "ago", "in"], rule: "since + конкретная дата" },
+    { type: "truefalse", q: "'I have saw that movie' — правильно.", answer: false, rule: "Правильно: I have seen (V3 of see)" },
+    { type: "truefalse", q: "'She has been a teacher for 10 years' — правильно.", answer: true, rule: "for + период → Present Perfect ✅" },
+    { type: "quiz", q: "I have ___ finished my dinner.", options: ["already", "yet", "since", "ago"], answer: 0, rule: "already — в утверждениях", hint: "✨ Present Perfect" },
+    { type: "quiz", q: "Have you ___ tried sushi?", options: ["already", "yet", "ever", "since"], answer: 2, rule: "ever — в вопросах о жизненном опыте", hint: "✨ Present Perfect" },
+  ],
+  module7: [
+    { type: "quiz", q: "She is ___ than her sister.", options: ["tall", "taller", "tallest", "more tall"], answer: 1, rule: "tall → taller + than", hint: "⚖️ Comparison" },
+    { type: "quiz", q: "This is the ___ book I've ever read.", options: ["interesting", "more interesting", "most interesting", "interestinger"], answer: 2, rule: "Превосходная: the most + длинное прилагательное", hint: "⚖️ Comparison" },
+    { type: "quiz", q: "The house ___ built in 1990.", options: ["was", "were", "is", "are"], answer: 0, rule: "Past Simple Passive: was + V3", hint: "️ Passive" },
+    { type: "quiz", q: "He is as ___ as his father.", options: ["tall", "taller", "tallest", "more tall"], answer: 0, rule: "as + прилагательное + as", hint: "⚖️ Comparison" },
+    { type: "fill", sentence: "This cake is ___ (good) than the one we had yesterday.", answer: "better", words: ["better", "more good", "gooder", "best"], rule: "good → better (неправильная форма)" },
+    { type: "fill", sentence: "The letters ___ (send) by post.", answer: "were sent", words: ["were sent", "was sent", "are send", "sent"], rule: "letters (множ.) → were sent (Passive)" },
+    { type: "truefalse", q: "'She is the most beautiful girl in the class' — правильно.", answer: true, rule: "the most + прилагательное → превосходная ✅" },
+    { type: "truefalse", q: "'The cake was make by my mom' — правильно.", answer: false, rule: "Пассив: was + V3 → was made" },
+    { type: "quiz", q: "The windows ___ cleaned every day.", options: ["are", "is", "was", "were"], answer: 0, rule: "Present Passive: are + V3", hint: "️ Passive" },
+    { type: "quiz", q: "This is ___ than I expected.", options: ["easy", "easier", "easiest", "more easy"], answer: 1, rule: "easy → easier", hint: "⚖️ Comparison" },
+  ],
+  module8: [
+    { type: "quiz", q: "I ___ studying for three hours.", options: ["have been", "has been", "am being", "was"], answer: 0, rule: "I + have been + V-ing → Present Perfect Continuous", hint: "⏱️ PPC" },
+    { type: "quiz", q: "She ___ waiting since 2 o'clock.", options: ["have been", "has been", "is being", "was"], answer: 1, rule: "she + has been + V-ing", hint: "⏱️ PPC" },
+    { type: "quiz", q: "How long ___ you been learning English?", options: ["have", "has", "are", "is"], answer: 0, rule: "How long + have/has + been + V-ing", hint: "⏱️ PPC" },
+    { type: "quiz", q: "They ___ playing football all afternoon.", options: ["have been", "has been", "are been", "was"], answer: 0, rule: "they + have been + V-ing", hint: "⏱️ PPC" },
+    { type: "fill", sentence: "He has been ___ (work) since morning.", answer: "working", words: ["working", "worked", "work", "works"], rule: "has been + V-ing" },
+    { type: "fill", sentence: "We have been waiting ___ two hours.", answer: "for", words: ["for", "since", "ago", "in"], rule: "for + период времени" },
+    { type: "truefalse", q: "'She has been living here since 2015' — правильно.", answer: true, rule: "since + дата → Present Perfect Continuous ✅" },
+    { type: "truefalse", q: "'I have been study for an hour' — правильно.", answer: false, rule: "Нужно V-ing: I have been studying" },
+    { type: "quiz", q: "It ___ raining all day.", options: ["has been", "have been", "is being", "was"], answer: 0, rule: "it + has been + V-ing", hint: "⏱️ PPC" },
+    { type: "quiz", q: "___ she been feeling well lately?", options: ["Has", "Have", "Is", "Does"], answer: 0, rule: "Has she been + V-ing?", hint: "⏱️ PPC" },
+  ],
+  module9: [
+    { type: "quiz", q: "I don't have ___ water. Can I have some?", options: ["some", "any", "much", "many"], answer: 1, rule: "any — в вопросах и отрицаниях", hint: "📊 Quantifiers" },
+    { type: "quiz", q: "There are ___ apples in the basket.", options: ["some", "any", "much", "a"], answer: 0, rule: "some — в утверждениях", hint: "📊 Quantifiers" },
+    { type: "quiz", q: "How ___ sugar do you need?", options: ["many", "much", "some", "any"], answer: 1, rule: "much — с неисчисляемыми", hint: "📊 Quantifiers" },
+    { type: "quiz", q: "There are ___ students in the classroom.", options: ["much", "a little", "many", "a lot"], answer: 2, rule: "many — с исчисляемыми", hint: "📊 Quantifiers" },
+    { type: "fill", sentence: "Would you like ___ tea?", answer: "some", words: ["some", "any", "much", "many"], rule: "some — в предложениях" },
+    { type: "fill", sentence: "I don't have ___ money.", answer: "much", words: ["much", "many", "some", "a few"], rule: "much — с неисчисляемыми в отрицаниях" },
+    { type: "truefalse", q: "'I have some books' — правильно.", answer: true, rule: "some + исчисляемое в утверждениях ✅" },
+    { type: "truefalse", q: "'There are many water in the bottle' — правильно.", answer: false, rule: "water — неисчисляемое → much water" },
+    { type: "quiz", q: "She has ___ friends in this city.", options: ["a few", "a little", "much", "many"], answer: 0, rule: "a few + исчисляемое", hint: "📊 Quantifiers" },
+    { type: "quiz", q: "There is ___ milk left.", options: ["a few", "a little", "many", "few"], answer: 1, rule: "a little + неисчисляемое", hint: " Quantifiers" },
+  ],
+  module10: [
+    { type: "quiz", q: "I did it ___.", options: ["myself", "me", "I", "mine"], answer: 0, rule: "I → myself", hint: "🪞 Reflexive" },
+    { type: "quiz", q: "She looked at ___ in the mirror.", options: ["herself", "her", "she", "hers"], answer: 0, rule: "she → herself", hint: "🪞 Reflexive" },
+    { type: "quiz", q: "Did you enjoy ___ at the party?", options: ["you", "yourself", "yours", "yourselves"], answer: 1, rule: "you (ед.ч.) → yourself", hint: "🪞 Reflexive" },
+    { type: "quiz", q: "The children are playing by ___.", options: ["them", "their", "themselves", "they"], answer: 2, rule: "they → themselves", hint: "🪞 Reflexive" },
+    { type: "fill", sentence: "He made the cake ___ (by himself).", answer: "himself", words: ["himself", "him", "his", "he"], rule: "he → himself" },
+    { type: "fill", sentence: "We prepared everything ___ (by ourselves).", answer: "ourselves", words: ["ourselves", "us", "our", "we"], rule: "we → ourselves" },
+    { type: "truefalse", q: "'Help yourself!' — правильно.", answer: true, rule: "Help yourself! ✅" },
+    { type: "truefalse", q: "'She cooked dinner herself' — правильно.", answer: true, rule: "herself после глагола — эмфазис ✅" },
+    { type: "quiz", q: "They introduced ___ to the teacher.", options: ["them", "their", "themselves", "they"], answer: 2, rule: "they → themselves", hint: "🪞 Reflexive" },
+    { type: "quiz", q: "The cat cleaned ___.", options: ["it", "its", "itself", "it's"], answer: 2, rule: "it → itself", hint: "🪞 Reflexive" },
+  ]
+};
+
+// ==================== GAME STATE ====================
+let gameState = {
+  currentScreen: 'startScreen',
+  currentModule: null,
+  currentQuestionIndex: 0,
+  score: 0,
+  correctAnswers: 0,
+  totalQuestions: 0,
+  questions: [],
+  streak: 0,
+  maxStreak: 0,
+  moduleProgress: {},
+  totalScore: 0,
+  startTime: null,
+  helperVisible: false
+};
+
+// ==================== INIT ====================
+function init() {
+  loadProgress();
+  createParticles();
+  createFloatingLetters();
+  createXmasLights();
+
+  // Init audio on first interaction
+  document.addEventListener('click', function initAudioOnce() {
+    initAudio();
+    if (soundEnabled) startBackgroundDrone();
+    document.removeEventListener('click', initAudioOnce);
+  }, { once: false });
+}
+
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (5 + Math.random() * 10) + 's';
+    p.style.animationDelay = Math.random() * 10 + 's';
+    const size = 3 + Math.random() * 6;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    container.appendChild(p);
+  }
+}
+
+function createFloatingLetters() {
+  const container = document.getElementById('floatingLetters');
+  const letters = ['am','is','are','was','were','have','has','do','does','will','been','if','some','any','much','many','who','which','where','when'];
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('div');
+    el.className = 'float-letter';
+    el.textContent = letters[Math.floor(Math.random() * letters.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (15 + Math.random() * 20) + 's';
+    el.style.animationDelay = Math.random() * 20 + 's';
+    el.style.fontSize = (14 + Math.random() * 16) + 'px';
+    container.appendChild(el);
+  }
+}
+
+function createXmasLights() {
+  const container = document.getElementById('xmasLights');
+  if (!container) return;
+  const colors = ['#ff3333','#ffaa00','#33ff33','#33aaff','#ff33aa','#ff6633'];
+  for (let i = 0; i < 20; i++) {
+    const light = document.createElement('div');
+    light.className = 'xmas-light';
+    light.style.background = colors[i % colors.length];
+    light.style.color = colors[i % colors.length];
+    light.style.animationDelay = (i * 0.15) + 's';
+    light.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+    container.appendChild(light);
+  }
+}
+
+// ==================== SCREEN MANAGEMENT ====================
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  gameState.currentScreen = screenId;
+
+  if (screenId === 'mapScreen') {
+    renderModuleMap();
+    document.getElementById('helperPanel').style.display = 'flex';
+    showHelper("Let's revise! Выбери модуль! 🔮");
+  } else if (screenId === 'startScreen') {
+    document.getElementById('helperPanel').style.display = 'none';
+  } else if (screenId === 'resultScreen') {
+    document.getElementById('helperPanel').style.display = 'flex';
+  }
+}
+
+// ==================== MODULE MAP ====================
+function renderModuleMap() {
+  const grid = document.getElementById('modulesGrid');
+  grid.innerHTML = '';
+  document.getElementById('totalScoreMap').textContent = gameState.totalScore;
+
+  for (let i = 1; i <= 10; i++) {
+    const modKey = 'module' + i;
+    const mod = grammarRules[modKey];
+    const progress = gameState.moduleProgress[modKey] || { completed: false, stars: 0, score: 0 };
+    const isLocked = i > 1 && !(gameState.moduleProgress['module' + (i-1)] || {}).completed;
+    const isCompleted = progress.completed;
+    const isCurrent = !isCompleted && !isLocked;
+
+    const card = document.createElement('div');
+    card.className = 'module-card' + (isLocked ? ' locked' : '') + (isCompleted ? ' completed' : '') + (isCurrent ? ' current' : '');
+
+    let starsHtml = '';
+    for (let s = 1; s <= 5; s++) {
+      starsHtml += `<span class="star ${s <= progress.stars ? 'filled' : ''}">${s <= progress.stars ? '★' : '☆'}</span>`;
+    }
+
+    card.innerHTML = `
+      ${isLocked ? '<span class="module-lock">🔒</span>' : ''}
+      <span class="module-icon">${mod.icon}</span>
+      <div class="module-name">Module ${i}</div>
+      <div class="module-desc">${mod.name}</div>
+      <div class="module-stars">${starsHtml}</div>
+      ${isCompleted ? `<div style="font-size:11px;color:var(--success);margin-top:5px;">✅ ${progress.score} pts</div>` : ''}
+    `;
+
+    if (!isLocked) {
+      card.onclick = () => {
+        playClickSound();
+        startModule(i);
+      };
+    }
+
+    grid.appendChild(card);
+  }
+}
+
+// ==================== START MODULE ====================
+function startModule(moduleNum) {
+  initAudio();
+  gameState.currentModule = moduleNum;
+  gameState.currentQuestionIndex = 0;
+  gameState.score = 0;
+  gameState.correctAnswers = 0;
+  gameState.streak = 0;
+  gameState.maxStreak = 0;
+  gameState.startTime = Date.now();
+
+  const bank = questionBanks['module' + moduleNum];
+  gameState.questions = shuffleArray([...bank]).slice(0, 5);
+  gameState.totalQuestions = gameState.questions.length;
+
+  const mod = grammarRules['module' + moduleNum];
+  document.getElementById('gameModuleName').textContent = `Module ${moduleNum}`;
+  document.getElementById('gameScore').textContent = '0';
+  document.getElementById('streakBadge').style.display = 'none';
+  triggerStreakFire(0);
+
+  showScreen('gameScreen');
+  renderQuestion();
+
+  playModuleStartSound();
+
+  setTimeout(() => {
+    showRuleCard(mod);
+  }, 500);
+}
+
+function showRuleCard(mod) {
+  const ruleKeys = Object.keys(mod.rules);
+  if (ruleKeys.length > 0) {
+    const rule = mod.rules[ruleKeys[0]];
+    const examples = rule.examples || [];
+    const markers = rule.markers || [];
+
+    document.getElementById('ruleCardIcon').textContent = mod.icon;
+    document.getElementById('ruleCardTitle').textContent = mod.name;
+    document.getElementById('ruleCardText').textContent = rule.rule;
+
+    let examplesHtml = '';
+    if (examples.length > 0) {
+      examplesHtml += '<strong>Примеры:</strong><br>' + examples.map(e => `• ${e}`).join('<br>');
+    }
+    if (markers.length > 0) {
+      examplesHtml += '<br><strong>Маркеры:</strong> ' + markers.join(', ');
+    }
+    document.getElementById('ruleCardExamples').innerHTML = examplesHtml;
+    document.getElementById('ruleCardOverlay').classList.add('show');
+  }
+}
+
+function closeRuleCard(e) {
+  if (e && e.target !== e.currentTarget && e.target.className !== 'rule-card-close') return;
+  playClickSound();
+  document.getElementById('ruleCardOverlay').classList.remove('show');
+}
+
+// ==================== RENDER QUESTION ====================
+function renderQuestion() {
+  const content = document.getElementById('gameContent');
+  const q = gameState.questions[gameState.currentQuestionIndex];
+  const progress = (gameState.currentQuestionIndex / gameState.totalQuestions) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+
+  if (q.type === 'quiz') renderQuiz(content, q);
+  else if (q.type === 'fill') renderFillIn(content, q);
+  else if (q.type === 'truefalse') renderTrueFalse(content, q);
+}
+
+// ==================== QUIZ ====================
+function renderQuiz(container, q) {
+  const shuffledOptions = q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+  for (let i = shuffledOptions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+  }
+
+  container.innerHTML = `
+    <div class="question-card">
+      <span class="question-number">Вопрос ${gameState.currentQuestionIndex + 1} / ${gameState.totalQuestions}</span>
+      ${q.hint ? `<div class="question-hint">${q.hint}</div>` : ''}
+      <div class="question-text">${q.q}</div>
+      <div class="options-grid">
+        ${shuffledOptions.map((opt) => `
+          <button class="option-btn" onclick="checkQuizAnswer(this, ${opt.originalIndex}, ${q.answer}, '${escapeHtml(q.rule)}')">${opt.text}</button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-text" id="feedbackText"></div>
+        <div class="feedback-rule" id="feedbackRule"></div>
+      </div>
+    </div>
+  `;
+}
+
+function checkQuizAnswer(btn, selectedIndex, correctIndex, ruleText) {
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  const isCorrect = selectedIndex === correctIndex;
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    // SOUND: Correct chime
+    playCorrectSound();
+    // VISUAL: Green sparks burst
+    spawnSparks(cx, cy, 15, 'green');
+    triggerGreenPulse();
+    // FEEDBACK
+    showFeedback(true, ruleText);
+    gameState.correctAnswers++;
+    gameState.score += 100 + gameState.streak * 10;
+    gameState.streak++;
+    if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+    // Streak effects
+    if (gameState.streak >= 3) {
+      setTimeout(() => playStreakSound(gameState.streak), 200);
+      if (gameState.streak >= 4) playNosebleedSound();
+    }
+    triggerStreakFire(gameState.streak);
+  } else {
+    btn.classList.add('wrong');
+    allBtns[correctIndex].classList.add('correct');
+    // SOUND: Demogorgon growl
+    playWrongSound();
+    // VISUAL: Screen shake + glitch + demogorgon flash
+    triggerScreenShake();
+    triggerGlitch();
+    triggerDemoFlash();
+    // Red sparks
+    spawnSparks(cx, cy, 10, 'red');
+    // FEEDBACK
+    showFeedback(false, ruleText);
+    gameState.streak = 0;
+    triggerStreakFire(0);
+  }
+
+  updateScoreDisplay();
+  updateStreak();
+  showNextButton();
+}
+
+// ==================== FILL IN BLANKS ====================
+function renderFillIn(container, q) {
+  const sentenceParts = q.sentence.split('___');
+  const sentenceHtml = sentenceParts[0] + '<span class="blank-space" id="blankSpace">?</span>' + (sentenceParts[1] || '');
+  const shuffledWords = shuffleArray([...q.words]);
+
+  container.innerHTML = `
+    <div class="question-card">
+      <span class="question-number">Вопрос ${gameState.currentQuestionIndex + 1} / ${gameState.totalQuestions}</span>
+      <div class="question-hint">Заполни пропуск</div>
+      <div class="sentence-display">${sentenceHtml}</div>
+      <div class="word-bank">
+        ${shuffledWords.map((w) => `
+          <button class="word-chip" onclick="selectFillWord(this, '${escapeHtml(w)}', '${escapeHtml(q.answer)}', '${escapeHtml(q.rule)}')">${w}</button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-text" id="feedbackText"></div>
+        <div class="feedback-rule" id="feedbackRule"></div>
+      </div>
+    </div>
+  `;
+}
+
+function selectFillWord(btn, selected, correct, ruleText) {
+  const allChips = document.querySelectorAll('.word-chip');
+  allChips.forEach(c => c.classList.add('used'));
+
+  const blankSpace = document.getElementById('blankSpace');
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  const isCorrect = selected === correct;
+
+  if (isCorrect) {
+    blankSpace.textContent = selected;
+    blankSpace.className = 'blank-space filled';
+    playCorrectSound();
+    spawnSparks(cx, cy, 12, 'green');
+    triggerGreenPulse();
+    showFeedback(true, ruleText);
+    gameState.correctAnswers++;
+    gameState.score += 100 + gameState.streak * 10;
+    gameState.streak++;
+    if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+    if (gameState.streak >= 3) {
+      setTimeout(() => playStreakSound(gameState.streak), 200);
+      if (gameState.streak >= 4) playNosebleedSound();
+    }
+    triggerStreakFire(gameState.streak);
+  } else {
+    blankSpace.textContent = selected;
+    blankSpace.className = 'blank-space wrong-fill';
+    setTimeout(() => {
+      blankSpace.textContent = correct;
+      blankSpace.className = 'blank-space filled';
+    }, 1200);
+    playWrongSound();
+    triggerScreenShake();
+    triggerGlitch();
+    triggerDemoFlash();
+    spawnSparks(cx, cy, 8, 'red');
+    showFeedback(false, ruleText);
+    gameState.streak = 0;
+    triggerStreakFire(0);
+  }
+
+  updateScoreDisplay();
+  updateStreak();
+  showNextButton();
+}
+
+// ==================== TRUE/FALSE ====================
+function renderTrueFalse(container, q) {
+  container.innerHTML = `
+    <div class="question-card">
+      <span class="question-number">Вопрос ${gameState.currentQuestionIndex + 1} / ${gameState.totalQuestions}</span>
+      <div class="question-text" style="font-size:19px;">${q.q}</div>
+      <div style="font-size:15px;color:var(--text-dim);margin:10px 0;">Правда или ложь?</div>
+      <div class="true-false-btns">
+        <button class="tf-btn true-btn" onclick="checkTFAnswer(true, ${q.answer}, '${escapeHtml(q.rule)}')">✅ True</button>
+        <button class="tf-btn false-btn" onclick="checkTFAnswer(false, ${q.answer}, '${escapeHtml(q.rule)}')">❌ False</button>
+      </div>
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-text" id="feedbackText"></div>
+        <div class="feedback-rule" id="feedbackRule"></div>
+      </div>
+    </div>
+  `;
+}
+
+function checkTFAnswer(selected, correct, ruleText) {
+  const allBtns = document.querySelectorAll('.tf-btn');
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  const isCorrect = selected === correct;
+
+  if (isCorrect) {
+    playCorrectSound();
+    triggerGreenPulse();
+    // Green sparks from center
+    const card = document.querySelector('.question-card');
+    const rect = card.getBoundingClientRect();
+    spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 12, 'green');
+    showFeedback(true, ruleText);
+    gameState.correctAnswers++;
+    gameState.score += 100 + gameState.streak * 10;
+    gameState.streak++;
+    if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+    if (gameState.streak >= 3) {
+      setTimeout(() => playStreakSound(gameState.streak), 200);
+      if (gameState.streak >= 4) playNosebleedSound();
+    }
+    triggerStreakFire(gameState.streak);
+  } else {
+    playWrongSound();
+    triggerScreenShake();
+    triggerGlitch();
+    triggerDemoFlash();
+    triggerPowerOutage();
+    // Red sparks
+    const card = document.querySelector('.question-card');
+    const rect = card.getBoundingClientRect();
+    spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 10, 'red');
+    showFeedback(false, ruleText);
+    gameState.streak = 0;
+    triggerStreakFire(0);
+  }
+
+  updateScoreDisplay();
+  updateStreak();
+  showNextButton();
+}
+
+// ==================== FEEDBACK ====================
+function showFeedback(isCorrect, ruleText) {
+  const feedbackBox = document.getElementById('feedbackBox');
+  const feedbackIcon = document.getElementById('feedbackIcon');
+  const feedbackText = document.getElementById('feedbackText');
+  const feedbackRule = document.getElementById('feedbackRule');
+
+  if (isCorrect) {
+    feedbackBox.className = 'feedback-box show feedback-correct';
+    feedbackIcon.textContent = '✅';
+    feedbackText.textContent = getRandomCorrectPhrase();
+  } else {
+    feedbackBox.className = 'feedback-box show feedback-wrong';
+    feedbackIcon.textContent = '❌';
+    feedbackText.textContent = getRandomWrongPhrase();
+  }
+  feedbackRule.textContent = '💡 ' + ruleText;
+}
+
+// ==================== SHOW NEXT BUTTON ====================
+function showNextButton() {
+  const content = document.getElementById('gameContent');
+  const lastBtn = document.createElement('div');
+  lastBtn.className = 'nav-buttons';
+  lastBtn.id = 'nextQuestionBtns';
+
+  if (gameState.currentQuestionIndex < gameState.totalQuestions - 1) {
+    lastBtn.innerHTML = `<button class="btn btn-primary" style="font-size:17px;padding:14px 35px;" onclick="nextQuestion()">Далее ➡️</button>`;
+  } else {
+    lastBtn.innerHTML = `<button class="btn btn-success" style="font-size:17px;padding:14px 35px;" onclick="finishModule()">🔮 Завершить!</button>`;
+  }
+  content.appendChild(lastBtn);
+}
+
+function nextQuestion() {
+  playClickSound();
+  gameState.currentQuestionIndex++;
+  const btns = document.getElementById('nextQuestionBtns');
+  if (btns) btns.remove();
+  renderQuestion();
+}
+
+// ==================== SCORE & STREAK ====================
+function updateScoreDisplay() {
+  document.getElementById('gameScore').textContent = gameState.score;
+}
+
+function updateStreak() {
+  const badge = document.getElementById('streakBadge');
+  if (gameState.streak >= 2) {
+    badge.style.display = 'inline-flex';
+    document.getElementById('streakCount').textContent = gameState.streak;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ==================== FINISH MODULE ====================
+function finishModule() {
+  initAudio();
+  const elapsed = Math.round((Date.now() - gameState.startTime) / 1000);
+  const modKey = 'module' + gameState.currentModule;
+  const pct = gameState.correctAnswers / gameState.totalQuestions;
+  const stars = pct >= 1 ? 5 : pct >= 0.8 ? 4 : pct >= 0.6 ? 3 : pct >= 0.4 ? 2 : 1;
+
+  gameState.moduleProgress[modKey] = { completed: true, stars, score: gameState.score };
+  gameState.totalScore += gameState.score;
+  saveProgress();
+
+  document.getElementById('resultIcon').textContent = stars >= 4 ? '🎉' : stars >= 3 ? '✨' : '';
+  document.getElementById('resultTitle').textContent = stars >= 4 ? 'Отлично!' : stars >= 3 ? 'Хорошо!' : 'Неплохо!';
+  document.getElementById('resultScore').textContent = `${gameState.correctAnswers}/${gameState.totalQuestions}`;
+  document.getElementById('resultCorrect').textContent = gameState.correctAnswers;
+  document.getElementById('resultPoints').textContent = gameState.score;
+  document.getElementById('resultTime').textContent = elapsed;
+
+  const starsContainer = document.getElementById('resultStars');
+  starsContainer.innerHTML = '';
+  for (let s = 1; s <= 5; s++) {
+    starsContainer.innerHTML += `<span class="star ${s <= stars ? 'filled' : ''}">${s <= stars ? '★' : '☆'}</span>`;
+  }
+
+  const messages = {
+    5: "Идеально! Ты настоящий Grammar Master! 🔮",
+    4: "Отличная работа! Почти идеально! ⭐",
+    3: "Хороший результат! Продолжай практиковаться! 💪",
+    2: "Неплохо, но нужно подтянуть! ",
+    1: "Не расстраивайся! Попробуй ещё раз! "
+  };
+  document.getElementById('resultMessage').textContent = messages[stars];
+
+  if (stars >= 3) {
+    document.getElementById('certificateBlock').style.display = 'block';
+    document.getElementById('certModule').textContent = gameState.currentModule;
+    document.getElementById('certResult').textContent = `${gameState.correctAnswers}/${gameState.totalQuestions}`;
+    document.getElementById('certDate').textContent = new Date().toLocaleDateString('ru-RU');
+  } else {
+    document.getElementById('certificateBlock').style.display = 'none';
+  }
+
+  const nextBtn = document.getElementById('nextModuleBtn');
+  nextBtn.style.display = gameState.currentModule < 10 ? 'inline-flex' : 'none';
+
+  triggerStreakFire(0);
+  showScreen('resultScreen');
+
+  // Victory effects
+  if (stars >= 3) {
+    playVictorySound();
+    showConfetti();
+    setTimeout(() => showConfetti(), 500);
+  } else {
+    playModuleStartSound();
+  }
+
+  showHelper(stars >= 4 ? "Well done! 🔮" : stars >= 3 ? "Good job! " : "Keep trying! 💪");
+}
+
+// ==================== NAVIGATION ====================
+function nextModule() {
+  playClickSound();
+  if (gameState.currentModule < 10) startModule(gameState.currentModule + 1);
+}
+
+function replayModule() {
+  playClickSound();
+  startModule(gameState.currentModule);
+}
+
+function confirmExit() {
+  playClickSound();
+  if (confirm('Вернуться к карте модулей? Прогресс текущего модуля не сохранится.')) {
+    triggerStreakFire(0);
+    showScreen('mapScreen');
+  }
+}
+
+// ==================== HELPER ====================
+function showHelper(text) {
+  const bubble = document.getElementById('helperBubble');
+  document.getElementById('helperText').textContent = text;
+  bubble.style.display = 'block';
+  clearTimeout(window.helperTimeout);
+  window.helperTimeout = setTimeout(() => { bubble.style.display = 'none'; }, 4000);
+}
+
+function toggleHelper() {
+  playClickSound();
+  const bubble = document.getElementById('helperBubble');
+  if (bubble.style.display === 'block') {
+    bubble.style.display = 'none';
+  } else {
+    const tips = [
+      "Let's revise! Давай повторим! 🔮",
+      "Check your answer! Проверь ответ! 🔍",
+      "You can do it! Ты справишься! 💪",
+      "Think carefully! Подумай внимательно! 🤔",
+      "Don't give up! Не сдавайся! ✨",
+      "Great progress! Отличный прогресс! 🚀",
+      "Practice makes perfect! Практика — путь к совершенству! "
+    ];
+    showHelper(tips[Math.floor(Math.random() * tips.length)]);
+  }
+}
+
+// ==================== UTILITIES ====================
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function escapeHtml(str) {
+  return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+function getRandomCorrectPhrase() {
+  const phrases = ["Well done! 🔮", "Excellent! ⭐", "Correct! ✅", "Brilliant! ✨", "Perfect! 💯", "Amazing! 🚀", "Super! 🏆", "Great job! 👏", "Fantastic! 🔥", "Awesome! 💪"];
+  return phrases[Math.floor(Math.random() * phrases.length)];
+}
+
+function getRandomWrongPhrase() {
+  const phrases = ["Not quite! Try again! 🤔", "Almost! Почти! 💪", "Not this time! 🔄", "Oops! Не в этот раз! 😅", "Think again! Подумай ещё! 📚"];
+  return phrases[Math.floor(Math.random() * phrases.length)];
+}
+
+// ==================== PROGRESS ====================
+function saveProgress() {
+  try { localStorage.setItem('spotlight7_stranger_progress', JSON.stringify({ moduleProgress: gameState.moduleProgress, totalScore: gameState.totalScore })); } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem('spotlight7_stranger_progress');
+    if (saved) { const data = JSON.parse(saved); gameState.moduleProgress = data.moduleProgress || {}; gameState.totalScore = data.totalScore || 0; }
+  } catch(e) {}
+}
+
+// ==================== START ====================
+function startGame() {
+  initAudio();
+  playClickSound();
+  showScreen('mapScreen');
+}
+
+init();
+</script>
+</body>
+</html>
+
